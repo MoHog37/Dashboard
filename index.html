@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-label">โปรเจกต์</p>
+      <ul class="project-list" id="projectList">
+        <!-- โปรเจกต์จะถูก render โดย JS -->
+      </ul>
+      <button class="btn-add-project" id="btnAddProject">
+        <span>+</span> เพิ่มโปรเจกต์
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">งานทั้งหมด</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statDone">0</span>
+          <span class="stat-label">เสร็จแล้ว</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num overdue" id="statOverdue">0</span>
+          <span class="stat-label">เกินกำหนด</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">งานทั้งหมด</h1>
+      </div>
+      <div class="topbar-right">
+        <!-- Filter -->
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+          <button class="filter-btn" data-filter="active">กำลังทำ</button>
+          <button class="filter-btn" data-filter="done">เสร็จแล้ว</button>
+          <button class="filter-btn" data-filter="overdue">เกินกำหนด</button>
+        </div>
+        <!-- Add task -->
+        <button class="btn-primary" id="btnAddTask">+ เพิ่มงาน</button>
+      </div>
+    </header>
+
+    <!-- Task input form (hidden by default) -->
+    <div class="task-form-wrapper" id="taskFormWrapper">
+      <div class="task-form" id="taskForm">
+        <input type="text" class="form-input" id="taskTitle" placeholder="ชื่องาน..." autocomplete="off">
+        <div class="form-row">
+          <select class="form-select" id="taskProject">
+            <option value="">-- โปรเจกต์ --</option>
+          </select>
+          <select class="form-select" id="taskPriority">
+            <option value="normal">ปกติ</option>
+            <option value="high">สำคัญ</option>
+            <option value="urgent">ด่วน</option>
+          </select>
+          <input type="date" class="form-input" id="taskDue">
+        </div>
+        <div class="form-actions">
+          <button class="btn-secondary" id="btnCancelTask">ยกเลิก</button>
+          <button class="btn-primary" id="btnSaveTask">บันทึก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task list -->
+    <div class="task-board" id="taskBoard">
+      <!-- Tasks render โดย JS -->
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">✦</div>
+      <p class="empty-title">ยังไม่มีงาน</p>
+      <p class="empty-sub">กด "เพิ่มงาน" เพื่อเริ่มต้น</p>
+    </div>
+
+  </main>
+
+  <!-- ===== MODAL: แก้ไขงาน ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">แก้ไขงาน</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTaskId">
+        <label class="form-label">ชื่องาน</label>
+        <input type="text" class="form-input" id="editTitle" placeholder="ชื่องาน...">
+        <label class="form-label">โปรเจกต์</label>
+        <select class="form-select" id="editProject"></select>
+        <label class="form-label">ความสำคัญ</label>
+        <select class="form-select" id="editPriority">
+          <option value="normal">ปกติ</option>
+          <option value="high">สำคัญ</option>
+          <option value="urgent">ด่วน</option>
+        </select>
+        <label class="form-label">วันครบกำหนด</label>
+        <input type="date" class="form-input" id="editDue">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="btnDeleteTask">ลบงาน</button>
+        <button class="btn-primary" id="btnUpdateTask">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: เพิ่มโปรเจกต์ ===== -->
+  <div class="modal-overlay" id="projectModalOverlay">
+    <div class="modal" id="projectModal">
+      <div class="modal-header">
+        <h2 class="modal-title">เพิ่มโปรเจกต์</h2>
+        <button class="modal-close" id="projectModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">ชื่อโปรเจกต์</label>
+        <input type="text" class="form-input" id="newProjectName" placeholder="เช่น งานส่วนตัว, งานบริษัท...">
+        <label class="form-label">สี</label>
+        <div class="color-picker" id="colorPicker">
+          <span class="color-swatch active" data-color="#7C6FE0" style="background:#7C6FE0"></span>
+          <span class="color-swatch" data-color="#2ECC71" style="background:#2ECC71"></span>
+          <span class="color-swatch" data-color="#E74C3C" style="background:#E74C3C"></span>
+          <span class="color-swatch" data-color="#F39C12" style="background:#F39C12"></span>
+          <span class="color-swatch" data-color="#3498DB" style="background:#3498DB"></span>
+          <span class="color-swatch" data-color="#1ABC9C" style="background:#1ABC9C"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="projectModalCancel">ยกเลิก</button>
+        <button class="btn-primary" id="btnSaveProject">สร้างโปรเจกต์</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
